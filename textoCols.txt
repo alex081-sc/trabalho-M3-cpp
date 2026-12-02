@@ -1,3 +1,7 @@
-col1 col2 col3 maisde5 col5 col6 col7 col8 col9 col10 col11 col12 col13 col14 col15 col16 col17 col18 col19 col20 col21 col22 col23 col24 col25 col26 col27 col28 col29 col30
-col1 menosde10 col3 col4 col5 col6 col7 col8 col9 col10 col11 col12 col13 col14 col15 col16 col17 col18 col19 col20 col21 col22 col23 col24 col25 col26 col27 col28 col29 col30
-col1iu col2 col3 col4 col5 col6 col7 col8 col9 col10 col11 col12 col13 col14 col15 col16 col17 col18 col19 col20 col21 col22 col23 col24 col25 col26 col27 col28 col29 col30
+ANEL USADO CARAMBOLA BANANA   
+USADO CARAMBOLA BABA ABACAXI  
+CARAMBOLA ANA EU ANA MORANGO  
+BANANA UVA LARANJA PERA MANGA 
+ABACAXI MORANGO LIMAO USADO   
+LARANJA CAQUI BANANA ANEL     
+MELANCIA KIWI CARAMBOLA FIGO  
