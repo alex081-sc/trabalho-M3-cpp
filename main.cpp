@@ -73,6 +73,7 @@ int main()
                     nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
                 }
                 cout << "Lista salva em " << nomeBin << "." << endl;
+                destroiLista(umaLista); // limpa a lista da memoria
                 system("pause");
                 break;
 
@@ -86,24 +87,15 @@ int main()
                 break;
 
             case 5:
-                system("cls");
-                destroiLista(umaLista);
-                cout << "Lista destruida da memoria." << endl;
-                system("pause");
-                break;
-
-            case 6:
-                destroiLista(umaLista);
-                    cout << "Lista destruida da memoria." << endl;
+                    cout << "Programa encerrado, ate mais!" << endl;
                     system("pause");
-                    cout << "Programa encerrado, até mais!" << endl;
-                break;
+                    break;
             default:
                 cout << "Opcao invalida!";
                 system("pause");
                 break;
             }
-    }while(opcao != 6);
+    }while(opcao != 5);
     return 0;
 
 }
@@ -114,8 +106,7 @@ int mostrarInterface(){
     cout << "2. Exibir lista" << endl;
     cout << "3. Salvar lista no arquivo binario" << endl;
     cout << "4. Exibir arquivo binario" << endl;
-    cout << "5. Destruir lista" << endl;
-    cout << "6. Sair" << endl;
+    cout << "5. Sair" << endl;
     cout << "Escolha uma opcao: "; cin >> opcao;
     return opcao;
 }
