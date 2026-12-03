@@ -7,12 +7,11 @@
 using namespace std;
 
 typedef struct Nodo{
-    char palavra[31];   // cada linha tem 30 colunas, entao uma palavra tem no maximo 30 letras
+    char palavra[31];
     int cont;
     struct Nodo *prox;
 } Lista;
 
-// registro gravado no arquivo binario: mesmos dados do nodo, sem o ponteiro
 typedef struct{
     char palavra[31];
     int cont;
@@ -27,25 +26,22 @@ void destroiLista(Lista* &);
 bool exibeBinario(string);
 int mostrarInterface();
 
-
 int main()
 {
     int opcao;
     Lista *umaLista = NULL;
     string nomeArq, nomeBin;
 
-    // repete ate o usuario informar um arquivo que exista
-
     do{
         system("cls");
         cout << "--- Inicializacao do programa ---" << endl;
         opcao = mostrarInterface();
-        cin.ignore();
 
         switch(opcao){
             case 1:
                 system("cls");
                 cout << "--- Ler arquivo ---" << endl;
+                destroiLista(umaLista);
                 nomeArq = pedeNomeArquivo("Nome do arquivo texto (ex: textoCols.txt): ");
                 while(!lerColunas(nomeArq, umaLista)){
                     cout << "Nao foi possivel abrir \"" << nomeArq << "\". Tente novamente." << endl;
@@ -58,15 +54,23 @@ int main()
             case 2:
                 system("cls");
                 cout << "--- Exibir lista ---" << endl;
-                cout << endl << "Lista gerada a partir de " << nomeArq << ":";
-                exibelista(umaLista);
+                if(umaLista == NULL)
+                    cout << endl << "Lista vazia! Leia um arquivo primeiro (opcao 1)." << endl;
+                else{
+                    cout << endl << "Lista gerada a partir de " << nomeArq << ":";
+                    exibelista(umaLista);
+                }
                 system("pause");
                 break;
 
             case 3:
-                // salva a lista no binario (o nome nao pode ser o mesmo do txt, senao apagaria o texto)
                 system("cls");
                 cout << "--- Salvar lista em arquivo binario ---" << endl;
+                if(umaLista == NULL){
+                    cout << endl << "Lista vazia! Leia um arquivo primeiro (opcao 1)." << endl;
+                    system("pause");
+                    break;
+                }
                 nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
                 while(nomeBin == nomeArq or !salvarBinario(nomeBin, umaLista)){
                     cout << "Nome invalido ou arquivo nao pode ser criado. Tente novamente." << endl;
@@ -77,12 +81,15 @@ int main()
                 break;
 
             case 4:
-                // le o binario de volta para conferir se a gravacao deu certo
                 system("cls");
                 cout << "--- Exibir arquivo binario ---" << endl;
-                if(!exibeBinario(nomeBin))
+                if(nomeBin.empty())
+                    nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser lido (ex: lista.bin): ");
+                if(!exibeBinario(nomeBin)){
                     cout << "Nao foi possivel abrir \"" << nomeBin << "\"." << endl;
-                    system("pause");
+                    nomeBin.clear();
+                }
+                system("pause");
                 break;
 
             case 5:
@@ -94,33 +101,35 @@ int main()
 
             case 6:
                 destroiLista(umaLista);
-                    cout << "Lista destruida da memoria." << endl;
-                    system("pause");
-                    cout << "Programa encerrado, até mais!" << endl;
-                break;
-            default:
-                cout << "Opcao invalida!";
+                cout << "Lista destruida da memoria." << endl;
+                cout << "Programa encerrado, ate mais!" << endl;
                 system("pause");
                 break;
-            }
+            default:
+                cout << "Opcao invalida! Digite um numero de 1 a 6." << endl;
+                system("pause");
+                break;
+        }
     }while(opcao != 6);
     return 0;
-
 }
 
 int mostrarInterface(){
-    int opcao;
+    string entrada;
     cout << "1. Ler arquivo" << endl;
     cout << "2. Exibir lista" << endl;
     cout << "3. Salvar lista no arquivo binario" << endl;
     cout << "4. Exibir arquivo binario" << endl;
     cout << "5. Destruir lista" << endl;
     cout << "6. Sair" << endl;
-    cout << "Escolha uma opcao: "; cin >> opcao;
-    return opcao;
+    cout << "Escolha uma opcao: ";
+    getline(cin, entrada);
+
+    if(entrada.size() == 1 and entrada[0] >= '1' and entrada[0] <= '6')
+        return entrada[0] - '0';
+    return 0;
 }
 
-// le um nome de arquivo nao vazio
 string pedeNomeArquivo(string mensagem){
     string nome;
     cout << mensagem;
@@ -132,8 +141,6 @@ string pedeNomeArquivo(string mensagem){
     return nome;
 }
 
-// percorre o arquivo caractere por caractere montando as palavras
-// retorna false se o arquivo nao abrir
 bool lerColunas(string nomeArq, Lista* &lista){
     string palavra;
     char ch;
@@ -143,16 +150,13 @@ bool lerColunas(string nomeArq, Lista* &lista){
         return false;
 
     while(arq.get(ch)){
-        // espaco, fim de linha (\n) e o \r do Windows separam as palavras
         if(ch == ' ' or ch == '\n' or ch == '\r' or ch == '\t'){
-            // no maximo 30 letras, senao estoura o char[31]
             if(palavra.size() >= 5 and palavra.size() <= 30)
                 insereOrdenado(lista, palavra);
             palavra.clear();
         }
-        else palavra = palavra + ch;
+        else palavra += ch;
     }
-    // ultima palavra, caso o arquivo nao termine com quebra de linha
     if(palavra.size() >= 5 and palavra.size() <= 30)
         insereOrdenado(lista, palavra);
 
@@ -160,25 +164,20 @@ bool lerColunas(string nomeArq, Lista* &lista){
     return true;
 }
 
-// insere mantendo a lista em ordem alfabetica
-// se a palavra ja existe, so aumenta a frequencia
 void insereOrdenado(Lista* &lista, string palavra){
     Lista *ant = NULL;
     Lista *atual = lista;
 
-    // anda ate achar a posicao: para no primeiro nodo que nao e menor que a palavra
     while(atual != NULL && strcmp(atual->palavra, palavra.c_str()) < 0){
         ant = atual;
         atual = atual->prox;
     }
 
-    // a palavra ja esta na lista
     if(atual != NULL && strcmp(atual->palavra, palavra.c_str()) == 0){
         atual->cont++;
         return;
     }
 
-    // palavra nova: cria o nodo entre ant e atual
     Lista *novo = new(nothrow) Lista;
     if(novo == NULL){
         cout << "Sem memoria"; cin.get();
@@ -188,9 +187,9 @@ void insereOrdenado(Lista* &lista, string palavra){
     novo->cont = 1;
     novo->prox = atual;
 
-    if(ant == NULL)        // vai no inicio da lista
+    if(ant == NULL)
         lista = novo;
-    else                   // vai no meio ou no fim
+    else
         ant->prox = novo;
 }
 
@@ -209,7 +208,6 @@ void exibelista(Lista* lista){
      cout << endl;
 }
 
-// grava cada nodo da lista como um Registro no arquivo binario
 bool salvarBinario(string nomeArq, Lista* lista){
     Registro reg;
     ofstream arq(nomeArq, ios::binary);
@@ -218,7 +216,7 @@ bool salvarBinario(string nomeArq, Lista* lista){
         return false;
 
     while(lista != NULL){
-        memset(&reg, 0, sizeof(Registro));   // limpa o lixo de memoria antes de gravar
+        memset(&reg, 0, sizeof(Registro));
         strcpy(reg.palavra, lista->palavra);
         reg.cont = lista->cont;
         arq.write((char*)&reg, sizeof(Registro));
@@ -229,7 +227,6 @@ bool salvarBinario(string nomeArq, Lista* lista){
     return true;
 }
 
-// libera todos os nodos e deixa a lista vazia (NULL)
 void destroiLista(Lista* &lista){
     Lista *pAux;
 
@@ -240,7 +237,6 @@ void destroiLista(Lista* &lista){
     }
 }
 
-// le os registros do binario e mostra na tela
 bool exibeBinario(string nomeArq){
     Registro reg;
     int qtd = 0;
