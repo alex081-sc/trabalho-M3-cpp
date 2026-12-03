@@ -25,41 +25,99 @@ string pedeNomeArquivo(string);
 bool salvarBinario(string, Lista*);
 void destroiLista(Lista* &);
 bool exibeBinario(string);
+int mostrarInterface();
 
 
 int main()
 {
+    int opcao;
     Lista *umaLista = NULL;
     string nomeArq, nomeBin;
 
     // repete ate o usuario informar um arquivo que exista
-    nomeArq = pedeNomeArquivo("Nome do arquivo texto (ex: textoCols.txt): ");
-    while(!lerColunas(nomeArq, umaLista)){
-        cout << "Nao foi possivel abrir \"" << nomeArq << "\". Tente novamente." << endl;
-        nomeArq = pedeNomeArquivo("Nome do arquivo texto (ex: textoCols.txt): ");
-    }
 
-    cout << endl << "Lista gerada a partir de " << nomeArq << ":";
-    exibelista(umaLista);
+    do{
+        system("cls");
+        cout << "--- Inicializacao do programa ---" << endl;
+        opcao = mostrarInterface();
+        cin.ignore();
 
-    // salva a lista no binario (o nome nao pode ser o mesmo do txt, senao apagaria o texto)
-    nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
-    while(nomeBin == nomeArq or !salvarBinario(nomeBin, umaLista)){
-        cout << "Nome invalido ou arquivo nao pode ser criado. Tente novamente." << endl;
-        nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
-    }
-    cout << "Lista salva em " << nomeBin << "." << endl;
+        switch(opcao){
+            case 1:
+                system("cls");
+                cout << "--- Ler arquivo ---" << endl;
+                nomeArq = pedeNomeArquivo("Nome do arquivo texto (ex: textoCols.txt): ");
+                while(!lerColunas(nomeArq, umaLista)){
+                    cout << "Nao foi possivel abrir \"" << nomeArq << "\". Tente novamente." << endl;
+                    nomeArq = pedeNomeArquivo("Nome do arquivo texto (ex: textoCols.txt): ");
+                }
 
-    destroiLista(umaLista);
-    cout << "Lista destruida da memoria." << endl;
+                cout << endl << "Lista gerada a partir de " << nomeArq << " lida com sucesso!" << endl;
+                system("pause");
+                break;
+            case 2:
+                system("cls");
+                cout << "--- Exibir lista ---" << endl;
+                cout << endl << "Lista gerada a partir de " << nomeArq << ":";
+                exibelista(umaLista);
+                system("pause");
+                break;
 
-    // le o binario de volta para conferir se a gravacao deu certo
-    if(!exibeBinario(nomeBin))
-        cout << "Nao foi possivel abrir \"" << nomeBin << "\"." << endl;
+            case 3:
+                // salva a lista no binario (o nome nao pode ser o mesmo do txt, senao apagaria o texto)
+                system("cls");
+                cout << "--- Salvar lista em arquivo binario ---" << endl;
+                nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
+                while(nomeBin == nomeArq or !salvarBinario(nomeBin, umaLista)){
+                    cout << "Nome invalido ou arquivo nao pode ser criado. Tente novamente." << endl;
+                    nomeBin = pedeNomeArquivo("Nome do arquivo binario a ser gerado (ex: lista.bin): ");
+                }
+                cout << "Lista salva em " << nomeBin << "." << endl;
+                system("pause");
+                break;
 
-    cout << endl << "Pressione ENTER para sair...";
-    cin.get();
+            case 4:
+                // le o binario de volta para conferir se a gravacao deu certo
+                system("cls");
+                cout << "--- Exibir arquivo binario ---" << endl;
+                if(!exibeBinario(nomeBin))
+                    cout << "Nao foi possivel abrir \"" << nomeBin << "\"." << endl;
+                    system("pause");
+                break;
+
+            case 5:
+                system("cls");
+                destroiLista(umaLista);
+                cout << "Lista destruida da memoria." << endl;
+                system("pause");
+                break;
+
+            case 6:
+                destroiLista(umaLista);
+                    cout << "Lista destruida da memoria." << endl;
+                    system("pause");
+                    cout << "Programa encerrado, até mais!" << endl;
+                break;
+            default:
+                cout << "Opcao invalida!";
+                system("pause");
+                break;
+            }
+    }while(opcao != 6);
     return 0;
+
+}
+
+int mostrarInterface(){
+    int opcao;
+    cout << "1. Ler arquivo" << endl;
+    cout << "2. Exibir lista" << endl;
+    cout << "3. Salvar lista no arquivo binario" << endl;
+    cout << "4. Exibir arquivo binario" << endl;
+    cout << "5. Destruir lista" << endl;
+    cout << "6. Sair" << endl;
+    cout << "Escolha uma opcao: "; cin >> opcao;
+    return opcao;
 }
 
 // le um nome de arquivo nao vazio
