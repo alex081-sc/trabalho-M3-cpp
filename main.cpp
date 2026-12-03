@@ -87,6 +87,7 @@ int main()
                 break;
 
             case 5:
+                    destroiLista(umaLista);
                     cout << "Programa encerrado, ate mais!" << endl;
                     system("pause");
                     break;
